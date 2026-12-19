@@ -544,7 +544,7 @@
 
     function updateClock(){
       const w = waktuJakarta();
-      document.getElementById('liveClock').textContent = `${w.tanggal} | ${w.jam} WIB`;
+      document.getElementById('liveClock').textContent = `${fmtTgl(w.tanggal)} | ${w.jam} WIB`;
     }
 
     setInterval(updateClock, 1000);
@@ -754,6 +754,12 @@
       return saldo;
     }
 
+    // Tampilan tanggal: DD/MM/YYYY (data & API tetap YYYY-MM-DD).
+    function fmtTgl(tgl){
+      const m = String(tgl || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : (tgl || '');
+    }
+
     function renderData(){
       const tbody = document.getElementById('tbodyData');
       tbody.innerHTML = '';
@@ -789,7 +795,7 @@
         tbody.innerHTML += `
           <tr class="${kelasHari(t.tanggal)}${awalHari ? ' hari-awal' : ''}">
             <td>${nomor++}</td>
-            <td>${t.tanggal}</td>
+            <td>${fmtTgl(t.tanggal)}</td>
             <td>${t.jam}</td>
             <td><span class="badge ${badgeClass}">${t.jenis}</span></td>
             <td>${formatRupiah(Number(t.nominal))}</td>
