@@ -131,6 +131,11 @@
     table{width:100%;border-collapse:collapse;min-width:980px;}
     thead{background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;}
     th,td{padding:13px 14px;font-size:14px;text-align:left;border-bottom:1px solid #edf2f7;vertical-align:middle;}
+    /* Selang-seling per hari: hari ganjil abu-abu, hari genap putih, agar batas transaksi per hari jelas. */
+    tr.hari-abu td{background:#eef1f5;}
+    tr.hari-putih td{background:#ffffff;}
+    tr.hari-awal td{border-top:2px solid #cbd5e1;}
+    @media print{tr.hari-abu td{background:#eef1f5 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
     th{font-size:13px;font-weight:800;}
     .badge{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;}
     .badge-masuk{background:#16a34a;}
@@ -763,6 +768,14 @@
       document.getElementById('sisaSaldoText').textContent = formatRupiah(sisaSaldo);
 
       let nomor = (currentPage - 1) * 100 + 1;
+      // Warna per hari ditentukan dari tanggalnya sendiri (bukan urutan di halaman),
+      // jadi hari yang sama selalu sewarna di halaman/filter mana pun, dan hari berurutan selalu beda warna.
+      const kelasHari = (tgl) => {
+        const ms = Date.parse(String(tgl || '').slice(0, 10) + 'T00:00:00Z');
+        if (isNaN(ms)) return 'hari-putih';
+        return Math.floor(ms / 86400000) % 2 === 0 ? 'hari-abu' : 'hari-putih';
+      };
+      let tglSebelum = null;
 
       transaksi.forEach((t) => {
         const saldoSetelah = Number(t.saldo_setelah);
@@ -771,8 +784,10 @@
         else if(t.jenis === 'KASBON') badgeClass = 'badge-kasbon';
         else badgeClass = 'badge-keluar';
 
+        const awalHari = tglSebelum !== null && t.tanggal !== tglSebelum;
+        tglSebelum = t.tanggal;
         tbody.innerHTML += `
-          <tr>
+          <tr class="${kelasHari(t.tanggal)}${awalHari ? ' hari-awal' : ''}">
             <td>${nomor++}</td>
             <td>${t.tanggal}</td>
             <td>${t.jam}</td>
